@@ -1,0 +1,13 @@
+[package]
+name = "scratch_game"
+version = "0.1.0"
+edition = "2021"
+
+[dependencies]
+macroquad = { version = "=0.4.13", features = ["audio"] }
+serde_json = "1"
+
+[profile.release]
+opt-level = 3
+lto = true
+strip = true
