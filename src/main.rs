@@ -515,7 +515,7 @@ async fn load() -> World {
             let name = s["name"].as_str().unwrap().to_string();
             if w.sounds.contains_key(&name) { continue; }
             // Audio hook: put assets/<assetId>.wav in the folder (convert .mp3 to .wav).
-            let snd = match asset(&format!("{}.wav", s["assetId"].as_str().unwrap())) { Some(b) => load_sound_from_data(b).await.ok(), None => None };
+            let snd = match asset(&format!("{}.wav", s["assetId"].as_str().unwrap())) { Some(b) => load_sound_from_bytes(b).await.ok(), None => None };
             let secs = s["sampleCount"].as_f64().unwrap() / s["rate"].as_f64().unwrap();
             w.sounds.insert(name, (snd, secs as f32));
         }
