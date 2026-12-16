@@ -1,0 +1,63 @@
+name: Build Game
+
+on:
+  push:
+    branches: [ "main" ]
+  workflow_dispatch:
+
+jobs:
+  build-windows:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+      - run: cargo build --release
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Windows-Build
+          path: target/release/*.exe
+
+  build-macos:
+    runs-on: macos-13
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+      - run: cargo build --release
+      - name: Package .app
+        run: |
+          mkdir -p "Profilesssrunsfast.app/Contents/MacOS"
+          cp target/release/profilesssrunsfast "Profilesssrunsfast.app/Contents/MacOS/" 2>/dev/null || cp $(find target/release -maxdepth 1 -type f -perm +111 | head -n 1) "Profilesssrunsfast.app/Contents/MacOS/Profilesssrunsfast"
+          cat << 'EOF' > "Profilesssrunsfast.app/Contents/Info.plist"
+          <?xml version="1.0" encoding="UTF-8"?>
+          <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://apple.com">
+          <plist version="1.0"><dict>
+            <key>CFBundleExecutable</key><string>Profilesssrunsfast</string>
+            <key>CFBundleIdentifier</key><string>com.realumiixd.profilesssrunsfast</string>
+            <key>CFBundleName</key><string>Profilesssrunsfast</string>
+            <key>CFBundlePackageType</key><string>APPL</string>
+          </dict></plist>
+          EOF
+      - uses: actions/upload-artifact@v4
+        with:
+          name: macOS-Intel-App
+          path: Profilesssrunsfast.app
+
+  build-linux:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+      - name: Install Linux dependencies
+        run: sudo apt-get update && sudo apt-get install -y libx11-dev libxi-dev libgl1-mesa-dev libasound2-dev
+      - run: cargo build --release
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Linux-Build
+          path: |
+            target/release/*
+            !target/release/*.d
+            !target/release/build
+            !target/release/deps
+            !target/release/examples
+            !target/release/incremental
+            !target/release/.fingerprint
